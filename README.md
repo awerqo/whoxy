@@ -9,7 +9,7 @@ To handle this, the tool queries pages sequentially until the first error and de
 
 ## Installation
 ```aiignore
-go install https://github.com/awerqo/whoxy@latest
+go install github.com/awerqo/whoxy@latest
 export WHOXY_APIKEY="YOU_API_KEY"
 ```
 

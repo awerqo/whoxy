@@ -29,6 +29,10 @@ func main() {
 
 func getOptions() *options {
 	flag.Parse()
+	if flag.NArg() == 0 {
+		flag.Usage()
+		os.Exit(1)
+	}
 
 	o := new(options)
 	for _, f := range flag.Args() {

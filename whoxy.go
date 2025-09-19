@@ -39,6 +39,7 @@ var ErrStatusCode = errors.New("wrong status code")
 var ErrApiCode = errors.New("wrong api code") // Sends if specific error undetected
 var ErrBalance = errors.New("balance error")
 var errPageNumber = errors.New("page number out of range")
+var errEmptyResults = errors.New("empty results")
 
 func NewWhoxy(apiKey, query string, selector mode) *Whoxy {
 	return &Whoxy{
@@ -78,7 +79,7 @@ func (w *Whoxy) getNextPage(ctx context.Context) ([]string, error) {
 	}
 
 	try := retry("request", 3, time.Second)
-	err = try(doRequest)
+	err = try(ctx, doRequest)
 	if err != nil {
 		return nil, err
 	}
@@ -102,6 +103,9 @@ func (w *Whoxy) getNextPage(ctx context.Context) ([]string, error) {
 			return nil, err
 		}
 		domains = parseDomains(rd.DomainNames)
+		if len(domains) == 0 {
+			return nil, errEmptyResults
+		}
 	} else {
 		var rm ResponseMicro
 		err = json.NewDecoder(resp.Body).Decode(&rm)
@@ -110,6 +114,9 @@ func (w *Whoxy) getNextPage(ctx context.Context) ([]string, error) {
 		}
 		if err = checkErr(rm.Status, rm.StatusReason); err != nil {
 			return nil, err
+		}
+		if len(rm.SearchResult) == 0 {
+			return nil, errEmptyResults
 		}
 		for _, r := range rm.SearchResult {
 			domains = append(domains, r.DomainName)
@@ -188,10 +195,16 @@ func must[T any](val T, err error) T {
 	return val
 }
 
-func retry(action string, retries int, retryInterval time.Duration) func(func() error) error {
-	return func(f func() error) error {
+func retry(action string, retries int, retryInterval time.Duration) func(context.Context, func() error) error {
+	return func(ctx context.Context, f func() error) error {
 		var err error
 		for i := 1; retries <= 0 || i <= retries; i++ {
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			default:
+			}
+
 			if i > 1 {
 				slog.Warn("Retrying action",
 					slog.String("action", action),

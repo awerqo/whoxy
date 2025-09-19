@@ -8,7 +8,7 @@ type ResponseMicro struct {
 	SearchIdentifier SearchIdentifier `json:"search_identifier"`
 	TotalPages       int              `json:"total_pages"`
 	CurrentPage      int              `json:"current_page"`
-	SearchResult     SearchResult     `json:"search_result"`
+	SearchResult     []SearchResult   `json:"search_result"`
 	ApiExecutionTime float64          `json:"api_execution_time"`
 }
 
@@ -19,7 +19,7 @@ type SearchIdentifier struct {
 	Keyword string `json:"keyword"`
 }
 
-type SearchResult []struct {
+type SearchResult struct {
 	Num           int    `json:"num"`
 	DomainName    string `json:"domain_name"`
 	QueryTime     string `json:"query_time"`

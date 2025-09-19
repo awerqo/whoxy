@@ -71,7 +71,7 @@ func init() {
 		fmt.Fprintf(os.Stdout, "Whoxy — reverse whois search\n\n")
 
 		fmt.Fprintf(os.Stdout, "Usage:\n  %s <query> -mode\n", binaryName)
-		fmt.Fprintf(os.Stdout, "  tool authodetect company / email mode based on '@' in query\n\n")
+		fmt.Fprintf(os.Stdout, "  tool autodetect company / email mode based on '@' in query\n\n")
 
 		fmt.Fprintf(os.Stdout, "  avalible modes:\n")
 		fmt.Fprintf(os.Stdout, "    -c (company)\n")
